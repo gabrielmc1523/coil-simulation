@@ -28,7 +28,7 @@
 
 This project was made in [Python](https://www.python.org/), and is best ran in a [Jupyter](https://jupyter.org/) notebook.
 * Using Jupyter
-![Jupyter Example](images/jupyter_example.png)
+![Jupyter Example](assets/jupyter_example.png)
 - When the cell in simulation.ipynb is run, it will produce a graph like the one above. Starting and ending temperatures can be freely chosen between 1 and 500 Kelvin, and the voltage can be chosen between 0 and 200 Volts. Base resistances (in Ohms) can be added, and will each be plotted as a separate function on the graph. Different resistances should be separated by a space, and floats are allowed. If something is wrong, the STATUS label will indicate the problem. Standard matplotlib features like rectange zoom-in and saving the graph as a png are possible by hovering the cursor over the graph, and the Save Changes button will write the values to a .json file in the results/ directory (if there is no results/ directory, it will make one).
 * Using the Command Line
 - When running main.py, you are able to input commands to interface with the programs. The most basic inputs are --write_values (-wv) and --show_plot (-sp), which can be set to 1 or 0, to set them to true or false. For example:
