@@ -51,7 +51,7 @@ Here is an example command:
 python main.py -sp 1 -sv 'sim_fl' -ts 200 -te 300 -v 50 -br '0 0.1 1'
 ```
 And here is the result:
-<img src="https://github.com/gabrielmc1523/coil-simulation/blob/main/example_command_line_result.png" alt="Command Line Example" class="center"></img>
+<img src="assets/example_command_line_result.png" alt="Command Line Example" class="center"></img>
 
 ## Download
 
