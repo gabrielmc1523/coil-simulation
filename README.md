@@ -27,9 +27,10 @@
 ## How To Use
 
 This project was made in [Python](https://www.python.org/), and is best ran in a [Jupyter](https://jupyter.org/) notebook.
-* Using Jupyter
 
-Alternatively, a pre-compiled executable can be found at [this link](https://drive.google.com/file/d/1gnqlqrQ6tb63NMB2-b2yEjUcEQ6k7K3W/view?usp=sharing) (Note that this executable was compiled for x86-64 on Arch Linux, and may not work on ARM64 systems).
+Alternatively, a pre-compiled executable can be found at [this link](https://drive.google.com/file/d/1gnqlqrQ6tb63NMB2-b2yEjUcEQ6k7K3W/view?usp=sharing) (Note that this executable was compiled for x86-64 on Arch Linux, and may not work on ARM64 systems). This is preferrable if the goal is to simply use the application.
+
+* Using Jupyter
 
 ![Jupyter Example](assets/jupyter_example.png)
 - When the cell in simulation.ipynb is run, it will produce a graph like the one above. Starting and ending temperatures can be freely chosen between 1 and 500 Kelvin, and the voltage can be chosen between 0 and 200 Volts. Base resistances (in Ohms) can be added, and will each be plotted as a separate function on the graph. Different resistances should be separated by a space, and floats are allowed. If something is wrong, the STATUS label will indicate the problem. Standard matplotlib features like rectange zoom-in and saving the graph as a png are possible by hovering the cursor over the graph, and the Save Changes button will write the values to a .json file in the results/ directory (if there is no results/ directory, it will make one).
