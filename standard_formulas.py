@@ -1,9 +1,9 @@
 import logging
-import math
 
 from scipy import constants
 from scipy import integrate
 import numpy as np
+import math
 
 logging.basicConfig(
     level=logging.INFO, format='[%(levelname)s] %(message)s'
@@ -46,7 +46,10 @@ def bloch_gruneisen_func(
 ) -> float:
     '''Calculates resistivity using the Bloch-Gruneisen formula.
     '''
-    return rho0 + C * (applied_T / debye_temp) ** n * integrate.quad(_bloch_gruneisen_integrand, 0, debye_temp / applied_T, args=(n,))[0]
+    return rho0 + C * (applied_T / debye_temp) ** n * \
+        integrate.quad(
+            _bloch_gruneisen_integrand, 0, debye_temp / applied_T, args=(n,)
+        )[0]
 
 def ohms_2nd_law(rho: float, length: float, area: float) -> float:
     '''Calculates resistance using Ohm's 2nd Law.
@@ -73,13 +76,33 @@ def ohms_1st_law(voltage: float, resistance: float) -> float:
                         increased resistance to {resistance + 1}''')
         return voltage / (resistance + 1)
 
-def magnetic_field_strength(
+def magnetic_flux_density_finite(
         n_turns: float, I: float, cylinder_diameter: float, height: float
 ) -> float:
-    '''Calculates magnetic field strength at the center of the 
+    '''Calculates magnetic field at the center of the 
     solenoid.
     '''
-    return constants.mu_0 * n_turns * I * np.cos(np.arctan(cylinder_diameter / height)) / height
+    return constants.mu_0 * n_turns * I * \
+        math.cos(math.atan(cylinder_diameter / height)) / height
+
+def magnetic_flux_density_infinite(
+    n_turns: float, I: float, height: float 
+) -> float:
+    '''Calculates magnetic field strength at the center of an
+    infinitely long solenoid, being a good approximation for
+    the magnetic field strength of a solenoid whose length is 
+    far larger than its radius
+    '''
+    return constants.mu_0 * n_turns * I / height
+
+def magnetic_flux_density_short_solenoid(
+    n_turns: float, I: float, cylinder_diameter: float
+) -> float:
+    '''Calculates approximate magnetic flux density at the center
+    of a short solenoid
+    '''
+    radius = cylinder_diameter / 2
+    return (constants.mu_0 * I * n_turns * (radius ** 2)) / (2 * math.cbrt(radius ** 2))
 
 def linear_expansion(
         len0: float, delta_T: float, expansion_coeff: float
@@ -106,3 +129,9 @@ def height_func(wire_diameter: float, n_turns: float) -> float:
     '''Calculates height of the solenoid.
     '''
     return wire_diameter * n_turns
+
+def percent_increase(start_value: float, end_value: float) -> float:
+    '''Returns the percent increase (decrease if negative) fr om the 
+    start value to the end value.
+    '''
+    return ((end_value - start_value) / start_value) * 100

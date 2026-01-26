@@ -83,7 +83,8 @@ class Solenoid:
 
     def writeToJson(
             self, base_resistance: float, IV: list, 
-            DV: list, file_label: str, data_type: str
+            DV: list, file_label: str, data_type: str,
+            name_scheme=None
         ) -> None:
         '''Writes new json file with the info in the results/ directory.
         '''
@@ -91,12 +92,18 @@ class Solenoid:
         timestamp = now.strftime("%Y%m%d_%H%M%S")
         results_directory = Path('results')
         results_directory.mkdir(exist_ok=True)
-        new_file = f'{file_label}_{timestamp}.json'
+        if name_scheme == 'br':
+            new_file = f'base{base_resistance}.json'
+        elif name_scheme == 'time':
+            new_file = f'{timestamp}.json'
+        else:
+            new_file = f'{file_label}_{timestamp}.json'
         filepath = results_directory / new_file
         with open(filepath, 'w') as results_file:
             results_data = {
                 'time_data_added': timestamp,
                 'data_type': data_type,
+                'x_value': 'temperature',
                 'solenoid_name': self.name,
                 'material': self.material.material,
             }
@@ -117,7 +124,7 @@ class Solenoid:
         self.wire_diameter = 2 * (np.sqrt(self.cross_sect_area / np.pi))
 
     def magnetic_field(self, voltage: float, base_resistance=0) -> float:
-        '''Calculates magnetic field strength at the center of the 
+        '''Calculates magnetic flux density at the center of the 
         solenoid.
         '''
         resistivity = physics.bloch_gruneisen_func(
@@ -128,15 +135,96 @@ class Solenoid:
             resistivity, self.length, self.cross_sect_area
         ) + base_resistance
         current = physics.ohms_1st_law(voltage, resistance)
-        return physics.magnetic_field_strength(
+        return physics.magnetic_flux_density_finite(
             self.n_turns, current, self.cylinder_diameter, self.height
         )
+    
+    def plot_two_fields(
+            self, starting_temp: float, ending_temp: float, voltage: float, 
+            base_resistances=None, ax=None, fig=None, write_values=False, show_plot=True,
+            name_scheme=None
+    ) -> None:
+        '''Plots both simulated and literature fields
+        '''
+        if base_resistances is None: base_resistances = [0]
+        if ax is None and fig is None:
+            fig, ax = plt.subplots()
+
+        for base_resistance in base_resistances:
+
+            temperatures = []
+            fields = []
+            self.change_temp(starting_temp)
+            
+            for degree in range(int(starting_temp), int(ending_temp) + 1):
+                magneticField = self.magnetic_field(voltage, base_resistance)
+                temperatures.append(self.temperature)
+                fields.append(magneticField)
+                self.change_temp(degree)
+
+            label = f'(Simulated) {base_resistance} Ohms base resistance'
+            if base_resistances == [0]:
+                label = 'Simulated'
+            ax.plot(temperatures, fields, label=label)
+
+            if write_values:
+                self.writeToJson(
+                    base_resistance, temperatures, fields, 
+                    f'simulated_results_{self.name}_base_resistance_{base_resistance}',
+                    'fields', name_scheme=name_scheme
+                )
+
+        resistivities = self.material.lit_resistivity
+        if base_resistances is None: base_resistances = [0]
+        for base_resistance in base_resistances:
+
+            fields = []
+            temperatures = []
+            for resistivity in resistivities:
+                if resistivity[0] >= starting_temp and resistivity[0] <= ending_temp:
+                    self.change_temp(resistivity[0])
+                    resistance = physics.ohms_2nd_law(
+                        resistivity[1], self.length, 
+                        self.cross_sect_area
+                    ) + base_resistance
+                    current = physics.ohms_1st_law(voltage, resistance)
+                    temperatures.append(resistivity[0])
+                    fields.append(physics.magnetic_flux_density_finite(
+                        self.n_turns, current, 
+                        self.cylinder_diameter, self.height)
+                    )
+
+            if write_values:
+                self.writeToJson(
+                    base_resistance, temperatures, fields, 
+                    f'literature_results_{self.name}_base_resistance_{base_resistance}',
+                    'fields', name_scheme=name_scheme
+                )
+
+            label = f'(From Lit) {base_resistance} Ohms base resistance'
+            if base_resistances == [0]:
+                label = 'From Literature'
+            ax.plot(
+                temperatures, fields, 
+                label=label
+            )
+
+        ax.set_title(
+            'Simulated Magnetic Field and Magnetic Field from Literature versus Temperature'
+        )
+        ax.set_ylabel('Magnetic Flux Density (Tesla)')
+        ax.set_xlabel('Temperature (Kelvin)')
+        ax.legend()
+        if show_plot:
+            plt.show()
+
 
     def plot_simulated_field(
-            self, starting_temp: float, ending_temp: float, 
-            voltage: float, base_resistances=None, ax=None, fig=None, write_values=False, show_plot=True
+            self, starting_temp: float, ending_temp: float, voltage: float, 
+            base_resistances=None, ax=None, fig=None, write_values=False, show_plot=True,
+            name_scheme=None
     ) -> None:
-        '''Plots the simulated magnetic field strength of the solenoid on the y-axis
+        '''Plots the simulated magnetic flux density of the solenoid on the y-axis
         and the temperature on the x-axis for a given range of temperatures.
         '''
         if base_resistances is None: base_resistances = [0]
@@ -161,11 +249,11 @@ class Solenoid:
                 self.writeToJson(
                     base_resistance, temperatures, fields, 
                     f'simulated_results_{self.name}_base_resistance_{base_resistance}',
-                    'fields'
+                    'fields', name_scheme=name_scheme
                 )
 
         ax.set_title('Magnetic Field vs Temperature')
-        ax.set_ylabel('Magnetic Field Strength (Tesla)')
+        ax.set_ylabel('Magnetic Flux Density (Tesla)')
         ax.set_xlabel('Temperature (Kelvin)')
         ax.legend()
         if show_plot:
@@ -174,7 +262,7 @@ class Solenoid:
     def plot_field_from_lit(
             self, starting_temp: float, ending_temp: float, voltage: float, 
             base_resistances=None, ax=None, fig=None, write_values=False,
-            show_plot=True
+            show_plot=True, name_scheme=None
     ) -> None:
         '''Plots the simulated magnetic field strength of the solenoid on the y-axis
         and the temperature on the x-axis for a given range of temperatures. Resistivity
@@ -197,7 +285,7 @@ class Solenoid:
                     ) + base_resistance
                     current = physics.ohms_1st_law(voltage, resistance)
                     temperatures.append(resistivity[0])
-                    fields.append(physics.magnetic_field_strength(
+                    fields.append(physics.magnetic_flux_density_finite(
                         self.n_turns, current, 
                         self.cylinder_diameter, self.height)
                     )
@@ -206,7 +294,7 @@ class Solenoid:
                 self.writeToJson(
                     base_resistance, temperatures, fields, 
                     f'literature_results_{self.name}_base_resistance_{base_resistance}',
-                    'fields'
+                    'fields', name_scheme=name_scheme
                 )
 
             ax.plot(
@@ -216,7 +304,7 @@ class Solenoid:
         ax.set_title(
             'Magnetic Field vs Temperature based on literature values'
         )
-        ax.set_ylabel('Magnetic Field Strength (Tesla)')
+        ax.set_ylabel('Magnetic Flux Density (Tesla)')
         ax.set_xlabel('Temperature (Kelvin)')
         ax.legend()
         if show_plot:
@@ -224,7 +312,7 @@ class Solenoid:
         
     def plot_resistivity(
             self, starting_temp: float, ending_temp: float, ax=None, fig=None, 
-            write_values=False, show_plot=True
+            write_values=False, show_plot=True, name_scheme=None
     ) -> None:
         '''Calculates resistivity of the material for all
         temperatures in the given range using the Bloch-Gruneisen 
@@ -247,7 +335,8 @@ class Solenoid:
         if write_values:
             self.writeToJson(
                 None, temperatures, resistivities, 
-                f'resistivity_results_{self.name}', 'resistivities'
+                f'resistivity_results_{self.name}', 'resistivities',
+                name_scheme=name_scheme
             )
 
         if ax is None and fig is None:

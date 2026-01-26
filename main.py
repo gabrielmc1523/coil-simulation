@@ -12,27 +12,38 @@ def main():
     parser.add_argument('-v', '--voltage', metavar='voltage', type=int, help='Enter voltage (volts)', default=20)
     parser.add_argument('-br', '--base_r', metavar='base_r', type=str, help='Enter base resistances (ohms)', default='0')
     parser.add_argument('-c', '--coil', metavar='coil', type=str, help='Enter the coil name (in constants.json)', default='copper_solenoid_1')
+    parser.add_argument('-z', '--plottwo', metavar='plottwo', type=int, help='Plot both resistivity and simulated field?', default=0)
+    parser.add_argument(
+        '-ns', '--name_scheme', metavar='name_scheme', type=str,
+        help='Enter "br" for base resistance naming, or "time" for timestamp naming'
+    )
     args = parser.parse_args()
     
     args.coil = Solenoid.initialize_solenoid(args.coil)
     args.base_r = list(map(float, args.base_r.split()))
 
-    if args.sim_value == 'sim_r':
+    if args.plottwo:
+        args.coil.plot_two_fields(
+            args.start_t, args.end_t, args.voltage,
+            args.base_r, write_values=args.write_values,
+            show_plot=args.show_plot, name_scheme=args.name_scheme
+        )
+    elif args.sim_value == 'sim_r':
         args.coil.plot_resistivity(
             args.start_t, args.end_t, write_values=args.write_values, 
-            show_plot=args.show_plot
+            show_plot=args.show_plot, name_scheme=args.name_scheme
         )
     elif args.sim_value == 'sim_fl':
         args.coil.plot_field_from_lit(
             args.start_t, args.end_t, args.voltage,
             args.base_r, write_values=args.write_values,
-            show_plot=args.show_plot
+            show_plot=args.show_plot, name_scheme=args.name_scheme
         )
     elif args.sim_value == 'sim_b':
         args.coil.plot_simulated_field(
             args.start_t, args.end_t, args.voltage,
             args.base_r, write_values=args.write_values,
-            show_plot=args.show_plot
+            show_plot=args.show_plot, name_scheme=args.name_scheme
         )
 
 if __name__ == '__main__':
