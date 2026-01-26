@@ -28,7 +28,7 @@
 
 This project was made in [Python](https://www.python.org/), and is best ran in a [Jupyter](https://jupyter.org/) notebook.
 
-Alternatively, a pre-compiled executable can be found at [this link](https://drive.google.com/file/d/1gnqlqrQ6tb63NMB2-b2yEjUcEQ6k7K3W/view?usp=sharing) (Note that this executable was compiled for x86-64 on Arch Linux, and may not work on ARM64 systems). This is preferrable if the goal is to simply use the application.
+Alternatively, a pre-compiled interactive version of the application can be found at [this link](https://drive.google.com/file/d/1gnqlqrQ6tb63NMB2-b2yEjUcEQ6k7K3W/view?usp=sharing) (Note that this executable was compiled for x86-64 on Arch Linux, and may not work on ARM64 systems). This is preferrable if the goal is to simply use the application.
 
 * Using Jupyter
 
@@ -61,6 +61,8 @@ And here is the result:
 ## Download
 
 To use the project, download the coil_sim folder, which constains the simulation.ipynb and main.py files. Jupyter, [matplotlib](https://matplotlib.org/), [numpy](https://numpy.org/), and [scipy](https://scipy.org/) will need to be installed separately.
+
+Alternatively, a pre-compiled interactive version of the application can be found at [this link](https://drive.google.com/file/d/1gnqlqrQ6tb63NMB2-b2yEjUcEQ6k7K3W/view?usp=sharing) (Note that this executable was compiled for x86-64 on Arch Linux, and may not work on ARM64 systems). This is preferrable if the goal is to simply use the application.
 
 ## Credits
 
